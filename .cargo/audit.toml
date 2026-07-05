@@ -1,0 +1,11 @@
+# Advisories intentionally ignored, with justification. Reviewed regularly.
+[advisories]
+ignore = [
+    # RUSTSEC-2023-0071 — "Marvin Attack": a timing side-channel in the `rsa`
+    # crate's PKCS#1 v1.5 *decryption*. AuthGate uses RSA only for JWT
+    # *signing* (private-key sign) and public-key *verification* via
+    # `jsonwebtoken`; it never performs RSA decryption, so the decryption
+    # oracle this advisory describes is not reachable. No fixed release of the
+    # `rsa` crate is available yet. Re-evaluate when 0.10 ships.
+    "RUSTSEC-2023-0071",
+]

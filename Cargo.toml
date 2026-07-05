@@ -1,0 +1,75 @@
+# AuthGate — an OAuth2 / OIDC authorization server & gateway.
+#
+# A hexagonal Cargo workspace implementing RFC 6749 (OAuth 2.0), RFC 7636 (PKCE),
+# RFC 7662 (token introspection), RFC 7009 (revocation), and OpenID Connect
+# discovery + JWKS. RS256-signed JWT access tokens, pluggable client/grant
+# stores, resilience, observability, and a GraphQL admin API for client CRUD.
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+repository = "https://github.com/ABHIJEET-MUNESHWAR/AuthGate"
+
+[workspace.dependencies]
+tokio = { version = "1", features = ["full"] }
+futures = "0.3"
+async-trait = "0.1"
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_urlencoded = "0.7"
+
+thiserror = "1"
+anyhow = "1"
+
+async-graphql = { version = "7", features = ["chrono"] }
+async-graphql-axum = "7"
+axum = { version = "0.8", features = ["macros"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["timeout", "trace", "cors"] }
+
+governor = "0.6"
+parking_lot = "0.12"
+
+clap = { version = "4", features = ["derive", "env"] }
+dotenvy = "0.15"
+
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }
+metrics = "0.23"
+metrics-exporter-prometheus = "0.15"
+
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+
+# crypto / tokens
+jsonwebtoken = "9"
+rsa = { version = "0.9", features = ["sha2"] }
+sha2 = "0.10"
+base64 = "0.22"
+rand = "0.8"
+subtle = "2"
+
+mockall = "0.13"
+proptest = "1"
+criterion = { version = "0.5", features = ["async_tokio"] }
+
+authgate-types = { path = "crates/authgate-types" }
+authgate-resilience = { path = "crates/authgate-resilience" }
+authgate-core = { path = "crates/authgate-core" }
+authgate-infra = { path = "crates/authgate-infra" }
+authgate-api = { path = "crates/authgate-api" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[profile.bench]
+debug = true
+strip = false

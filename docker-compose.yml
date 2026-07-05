@@ -1,0 +1,25 @@
+# AuthGate local stack.
+#
+#   docker compose up authgate                  # server only
+#   docker compose --profile obs up             # + Prometheus
+
+services:
+  authgate:
+    build: .
+    image: authgate:latest
+    ports:
+      - "8082:8082"
+    environment:
+      AUTHGATE_HOST: 0.0.0.0
+      AUTHGATE_PORT: "8082"
+      AUTHGATE_ISSUER: "http://127.0.0.1:8082"
+      RUST_LOG: info,authgate=debug
+    command: ["serve"]
+
+  prometheus:
+    image: prom/prometheus:latest
+    profiles: ["obs"]
+    ports:
+      - "9092:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro

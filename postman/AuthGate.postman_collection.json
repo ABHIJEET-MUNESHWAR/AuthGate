@@ -1,0 +1,206 @@
+{
+  "info": {
+    "name": "AuthGate",
+    "description": "OAuth2/OIDC authorization server — token, introspection, revocation, discovery, JWKS, and GraphQL admin.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8082" },
+    { "key": "client_id", "value": "demo-service" },
+    { "key": "client_secret", "value": "demo-secret" },
+    { "key": "redirect_uri", "value": "https://oauth.pstmn.io/v1/callback" },
+    { "key": "code_verifier", "value": "demo-code-verifier-abcdefghijklmnopqrstuvwxyz-0123456789" },
+    { "key": "access_token", "value": "" },
+    { "key": "refresh_token", "value": "" },
+    { "key": "auth_code", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Token — client_credentials",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+        ],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            { "key": "username", "value": "{{client_id}}" },
+            { "key": "password", "value": "{{client_secret}}" }
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "grant_type", "value": "client_credentials" },
+            { "key": "scope", "value": "read write" }
+          ]
+        },
+        "url": { "raw": "{{base_url}}/oauth/token", "host": ["{{base_url}}"], "path": ["oauth", "token"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "var json = pm.response.json();",
+              "pm.test('has access_token', function () { pm.expect(json.access_token).to.be.a('string'); });",
+              "pm.collectionVariables.set('access_token', json.access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authorize — get code (PKCE plain)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/authorize?response_type=code&client_id={{client_id}}&redirect_uri={{redirect_uri}}&scope=read%20write&state=xyz&code_challenge={{code_verifier}}&code_challenge_method=plain",
+          "host": ["{{base_url}}"],
+          "path": ["authorize"],
+          "query": [
+            { "key": "response_type", "value": "code" },
+            { "key": "client_id", "value": "{{client_id}}" },
+            { "key": "redirect_uri", "value": "{{redirect_uri}}" },
+            { "key": "scope", "value": "read write" },
+            { "key": "state", "value": "xyz" },
+            { "key": "code_challenge", "value": "{{code_verifier}}" },
+            { "key": "code_challenge_method", "value": "plain" }
+          ]
+        },
+        "description": "Returns a 302 redirect to redirect_uri?code=...&state=... Copy the `code` value into the auth_code variable for the next request."
+      }
+    },
+    {
+      "name": "Token — authorization_code",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+        ],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            { "key": "username", "value": "{{client_id}}" },
+            { "key": "password", "value": "{{client_secret}}" }
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "grant_type", "value": "authorization_code" },
+            { "key": "code", "value": "{{auth_code}}" },
+            { "key": "redirect_uri", "value": "{{redirect_uri}}" },
+            { "key": "code_verifier", "value": "{{code_verifier}}" }
+          ]
+        },
+        "url": { "raw": "{{base_url}}/oauth/token", "host": ["{{base_url}}"], "path": ["oauth", "token"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "var json = pm.response.json();",
+              "if (json.refresh_token) { pm.collectionVariables.set('refresh_token', json.refresh_token); }",
+              "if (json.access_token) { pm.collectionVariables.set('access_token', json.access_token); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Token — refresh_token",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+        ],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            { "key": "username", "value": "{{client_id}}" },
+            { "key": "password", "value": "{{client_secret}}" }
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "grant_type", "value": "refresh_token" },
+            { "key": "refresh_token", "value": "{{refresh_token}}" },
+            { "key": "scope", "value": "read" }
+          ]
+        },
+        "url": { "raw": "{{base_url}}/oauth/token", "host": ["{{base_url}}"], "path": ["oauth", "token"] }
+      }
+    },
+    {
+      "name": "Introspect",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [{ "key": "token", "value": "{{access_token}}" }]
+        },
+        "url": { "raw": "{{base_url}}/oauth/introspect", "host": ["{{base_url}}"], "path": ["oauth", "introspect"] }
+      }
+    },
+    {
+      "name": "Revoke",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [{ "key": "token", "value": "{{refresh_token}}" }]
+        },
+        "url": { "raw": "{{base_url}}/oauth/revoke", "host": ["{{base_url}}"], "path": ["oauth", "revoke"] }
+      }
+    },
+    {
+      "name": "Discovery — openid-configuration",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/.well-known/openid-configuration",
+          "host": ["{{base_url}}"],
+          "path": [".well-known", "openid-configuration"]
+        }
+      }
+    },
+    {
+      "name": "JWKS",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/.well-known/jwks.json",
+          "host": ["{{base_url}}"],
+          "path": [".well-known", "jwks.json"]
+        }
+      }
+    },
+    {
+      "name": "GraphQL Admin — clients + breaker + jwks",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"{ apiVersion breakerState issuer clients { id confidential grantTypes allowedScopes } jwks { kty alg kid } }\"}"
+        },
+        "url": { "raw": "{{base_url}}/graphql", "host": ["{{base_url}}"], "path": ["graphql"] }
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+[package]
+name = "authgate-node"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "AuthGate composition root: OAuth2/OIDC HTTP server, CLI, and demo."
+
+[[bin]]
+name = "authgate"
+path = "src/main.rs"
+
+[dependencies]
+authgate-types = { workspace = true }
+authgate-core = { workspace = true }
+authgate-infra = { workspace = true }
+authgate-api = { workspace = true }
+authgate-resilience = { workspace = true }
+
+tokio = { workspace = true }
+axum = { workspace = true }
+async-graphql = { workspace = true }
+async-graphql-axum = { workspace = true }
+tower-http = { workspace = true }
+
+anyhow = { workspace = true }
+clap = { workspace = true }
+dotenvy = { workspace = true }
+
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_urlencoded = { workspace = true }
+base64 = { workspace = true }
+chrono = { workspace = true }
+
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+metrics = { workspace = true }
+metrics-exporter-prometheus = { workspace = true }
+
+[dev-dependencies]
+criterion = { workspace = true }
+tower = { workspace = true }
+
+[[bench]]
+name = "token_bench"
+harness = false
